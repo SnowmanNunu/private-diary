@@ -22,7 +22,9 @@
 
         var button = document.getElementById('theme-toggle');
         if (button) {
-            button.textContent = m === 'auto' ? '自动主题' : (dark ? '深色主题' : '浅色主题');
+            var label = button.querySelector('.nav-label');
+            var text = m === 'auto' ? '自动主题' : (dark ? '深色主题' : '浅色主题');
+            if (label) { label.textContent = text; } else { button.textContent = text; }
             button.setAttribute('aria-label', '切换主题，当前：' + (m === 'auto' ? '跟随系统' : (dark ? '深色' : '浅色')));
             button.dataset.mode = m;
         }

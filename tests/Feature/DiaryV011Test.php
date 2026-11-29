@@ -58,9 +58,9 @@ class DiaryV011Test extends TestCase
         $sw = (string) file_get_contents(public_path('sw.js'));
         $css = (string) file_get_contents(public_path('css/app.css'));
 
-        $this->assertStringContainsString('?v=10', $layout);
-        $this->assertStringContainsString('?v=10', $offline);
-        $this->assertStringContainsString('private-diary-shell-v7', $sw);
+        $this->assertStringContainsString('?v=11', $layout);
+        $this->assertStringContainsString('?v=11', $offline);
+        $this->assertStringContainsString('private-diary-shell-v8', $sw);
         $this->assertStringContainsString('.template-bar', $css);
         $this->assertStringContainsString('.draft-banner', $css);
     }

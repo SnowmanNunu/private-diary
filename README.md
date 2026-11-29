@@ -126,7 +126,7 @@ SQLite（`storage/database.sqlite`）与附件、日志、缓存一起放在命�
 - **备份健康看板**：「设置」页与日记列表顶部显示最近备份/演练状态和告警阈值；备份失败、演练失败、超过阈值没有成功备份时通过邮件或 Webhook 通知。Webhook 只接受 http/https，避免被滥用。
 - **每日提醒**：到设定时间发现当天还没写，发一条温和提醒（可带连续写作天数）；已写过或当天已提醒过就不会重复打扰。
 - **命令**：`php artisan diary:health`（数据库完整性、FTS 索引、孤立附件、备份新鲜度）与 `php artisan diary:remind`。健康自检每天 09:00 由调度器触发。
-- **外观**：顶栏切换 自动 / 浅色 / 深色主题（跟随系统偏好，选择存在本机）；编辑器「专注」按钮隐藏顶栏与附件区，Esc 退出。
+- **外观**：左侧固定侧栏按「记录 / 数据 / 系统」分组导航，「写今天」为顶部渐变主按钮，窄屏自动折叠为顶部横向导航；侧栏底部切换 自动 / 浅色 / 深色主题（跟随系统偏好，选择存在本机）；编辑器「专注」按钮隐藏侧栏与附件区，Esc 退出。整体为现代清爽风格：冷灰蓝背景、纯白卡片、靛蓝紫渐变强调色。
 - **系统版本**：设置页「系统信息」卡片与全站页脚显示当前版本。版本以仓库根目录的 `VERSION` 文件为准；如需临时覆盖（例如生产热修），可在 `.env` 设置 `APP_VERSION`，优先级更高。
 - **后续计划**：见 [ROADMAP.md](ROADMAP.md)。v0.12「连接版」因涉及「只有自己能看」的前提，需先确认安全模型，当前暂缓。
 
@@ -257,7 +257,7 @@ Open the site in a supporting browser to register the service worker, then use "
 - **Backup health**: the settings page and diary list show the latest backup/drill status. Failures or a backup older than the threshold trigger email or Webhook notifications; only http/https Webhooks are accepted.
 - **Daily reminder**: a gentle nudge at the configured time when today's entry is still empty, optionally including the current streak. No duplicate reminders.
 - **Commands**: `php artisan diary:health` (database integrity, FTS index, orphan attachments, backup freshness) and `php artisan diary:remind`; the health check is scheduled daily at 09:00.
-- **Appearance**: cycle auto / light / dark in the top bar (follows the OS in auto mode, saved per device); the editor's "专注" button hides navigation, Esc exits. The top bar groups icon-labelled navigation and keeps "写今天" as a prominent action button.
+- **Appearance**: a fixed left sidebar groups icon-labelled navigation into Journal / Data / System, with a prominent gradient "写今天" button on top; it collapses into a horizontal top bar on narrow screens. Cycle auto / light / dark from the sidebar footer (follows the OS in auto mode, saved per device); the editor's "专注" button hides the sidebar and attachments, Esc exits. Modern clean look: cool grey canvas, white cards, indigo-violet gradients.
 - **System version**: the settings page ("系统信息" card) and the footer on every page show the current version. The source of truth is the repository-root `VERSION` file; set `APP_VERSION` in `.env` to override it temporarily (e.g. a production hotfix).
 - **Roadmap**: see [ROADMAP.md](ROADMAP.md). v0.12 "Connected" changes the "only you can read" premise, so it is paused until the security model is confirmed.
 

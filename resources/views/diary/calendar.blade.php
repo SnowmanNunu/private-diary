@@ -8,7 +8,6 @@
         <h1>日历</h1>
         <p class="muted">{{ $month->format('Y 年 m 月') }} · 本月 {{ $monthCount }} 篇</p>
     </div>
-    <a class="primary" href="{{ route('diary.create') }}">写今天</a>
 </div>
 
 <div class="calendar-nav">

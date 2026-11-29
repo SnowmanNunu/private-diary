@@ -10,7 +10,6 @@
         <h1>日记</h1>
         <p class="muted">按日期记录，只属于你。</p>
     </div>
-    <a class="primary" href="{{ route('diary.create') }}">写今天</a>
 </div>
 
 <div class="status-strip">
