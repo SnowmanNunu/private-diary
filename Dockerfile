@@ -1,9 +1,11 @@
-# syntax=docker/dockerfile:1
-
 # Dependencies are installed in a separate stage so the runtime image never
-# needs Composer, git or a build toolchain. Select the stage with VENDOR_STAGE:
+# needs Composer, git or a build toolchain. VENDOR_STAGE selects the source:
 #   vendor-remote (default) - composer install from composer.json/lock
 #   vendor-local            - reuse deploy/vendor-cache/ (offline / slow networks)
+# NOTE: COPY --from does NOT support ARG expansion. Resolve the chosen stage
+# through a global ARG in FROM, then copy from that fixed alias.
+ARG VENDOR_STAGE=vendor-remote
+
 FROM composer:2 AS vendor-remote
 
 WORKDIR /app
@@ -24,14 +26,15 @@ FROM alpine:3.20 AS vendor-local
 WORKDIR /app
 COPY deploy/vendor-cache ./vendor
 
+# Resolve the selected vendor source to a fixed stage name (COPY --from needs a literal).
+FROM ${VENDOR_STAGE} AS vendor
+
 FROM php:8.4-fpm-alpine AS app
 
 # APK_MIRROR is an optional mirror base, e.g.
 # https://mirrors.aliyun.com/alpine/v3.20
 # Leave empty to use the image's official default repositories.
 ARG APK_MIRROR=""
-ARG VENDOR_STAGE=vendor-remote
-
 RUN if [ -n "$APK_MIRROR" ]; then \
         printf '%s\n' "$APK_MIRROR/main" "$APK_MIRROR/community" > /etc/apk/repositories; \
     fi
@@ -67,7 +70,7 @@ RUN apk add --no-cache libreoffice-impress libreoffice-writer libreoffice-calc \
 
 WORKDIR /var/www/html
 
-COPY --from=${VENDOR_STAGE} /app/vendor ./vendor
+COPY --from=vendor /app/vendor ./vendor
 COPY . .
 
 RUN rm -f bootstrap/cache/*.php \

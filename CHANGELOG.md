@@ -16,6 +16,10 @@
 - `.dockerignore` / `.gitignore` 排除 `backups/`、`deploy/vendor-cache/` 与升级状态文件
 - README 中英双语补充构建参数与一键升级说明
 
+### Fixed
+
+- CI Docker 构建失败：BuildKit 不支持 `COPY --from=${VENDOR_STAGE}` 的变量展开，1 秒内即报解析错误；改为全局 `ARG VENDOR_STAGE` + `FROM ${VENDOR_STAGE} AS vendor` 固定别名，并移除 `# syntax` 指令以去掉对外部 frontend 镜像的额外拉取
+
 ## [0.8.1] - 2026-11-29
 
 生产部署修复版本 / Production deployment fixes.
