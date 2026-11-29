@@ -1250,3 +1250,110 @@ html[data-theme="dark"] .timeline-dot { background: var(--surface); }
     .editor-grid.with-preview { grid-template-columns: 1fr; }
     .draft-banner { align-items: flex-start; }
 }
+
+/* ==========================================================================
+   v0.11.2 · 界面重构 / UI refresh
+   顶栏图标导航、品牌层次、写今天主按钮、系统信息卡与版本徽章。
+   全部基于既有令牌，暗色主题自动继承。
+   ========================================================================== */
+
+/* 品牌：文字与标记更紧凑，标记加光泽 */
+.brand-text { letter-spacing: .08em; }
+.brand-mark { position: relative; overflow: hidden; }
+.brand-mark::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,.35), transparent 55%);
+    pointer-events: none;
+}
+
+/* 顶栏：导航与操作区分组，工具按钮弱化 */
+.topbar { gap: 14px; }
+.topnav { flex: 1 1 auto; min-width: 0; }
+.topnav .nav-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 11px;
+}
+.nav-icon { width: 16px; height: 16px; flex: 0 0 auto; opacity: .82; }
+.nav-link.active .nav-icon { opacity: 1; }
+
+.topbar-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.topbar-actions form { display: inline-flex; }
+
+/* 写今天：强调的主行动按钮 */
+.write-button {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px; margin-right: 2px;
+    border: 1px solid var(--accent-dark);
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--accent), var(--accent-dark));
+    color: #fff; font-size: 14px; font-weight: 600;
+    box-shadow: 0 8px 18px -10px rgba(43, 81, 70, .9);
+    transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+}
+.write-button .nav-icon { opacity: 1; }
+.write-button:hover {
+    color: #fff; text-decoration: none;
+    transform: translateY(-1px); filter: brightness(1.05);
+    box-shadow: 0 12px 22px -10px rgba(43, 81, 70, 1);
+}
+.write-button.active { box-shadow: 0 0 0 3px var(--accent-soft); }
+
+/* 页脚：左右分栏，版本徽章 */
+.shell-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 8px 16px;
+}
+.footer-version { display: inline-flex; align-items: center; gap: 7px; letter-spacing: .04em; }
+.version-badge {
+    display: inline-block;
+    padding: 1px 9px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--accent-dark);
+    font-family: var(--sans);
+    font-size: 12px; font-weight: 600; letter-spacing: .02em;
+}
+
+/* 设置页系统信息卡 */
+.system-info-card {
+    display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 16px 28px;
+    margin-bottom: 20px; padding: 20px 24px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, var(--accent-soft), var(--surface) 55%);
+    box-shadow: var(--shadow-sm);
+}
+.system-info-main { display: flex; align-items: center; gap: 14px; }
+.system-info-main h2 { margin: 0 0 2px; font-size: 17px; }
+.system-info-main .muted { margin: 0; }
+.system-info-icon {
+    display: grid; place-items: center;
+    width: 40px; height: 40px; flex: 0 0 auto;
+    border-radius: 11px;
+    background: var(--accent); color: #fff;
+    font-size: 20px; line-height: 1;
+}
+.system-info-facts {
+    display: flex; flex-wrap: wrap; gap: 14px 26px;
+    margin: 0;
+}
+.system-info-facts > div { display: grid; gap: 3px; }
+.system-info-facts dt { color: var(--muted); font-size: 12px; }
+.system-info-facts dd { margin: 0; font-size: 14px; color: var(--ink-soft); font-weight: 600; }
+
+/* 暗色主题下的微调 */
+html[data-theme="dark"] .system-info-card,
+html[data-theme="dark"] .version-badge { background: var(--surface); }
+
+@media (max-width: 1050px) {
+    .nav-label { display: none; }
+    .topnav .nav-link { padding: 7px 9px; }
+}
+@media (max-width: 720px) {
+    .nav-label { display: inline; }
+    .topbar-actions { width: 100%; justify-content: flex-end; }
+    .shell-footer { justify-content: center; text-align: center; }
+    .system-info-facts { gap: 12px 20px; }
+}

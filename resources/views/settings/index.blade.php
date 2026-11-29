@@ -10,6 +10,34 @@
     </div>
 </div>
 
+<section class="system-info-card">
+    <div class="system-info-main">
+        <span class="system-info-icon" aria-hidden="true">◈</span>
+        <div>
+            <h2>系统信息</h2>
+            <p class="muted">当前运行的系统版本与运行环境。</p>
+        </div>
+    </div>
+    <dl class="system-info-facts">
+        <div>
+            <dt>系统版本</dt>
+            <dd><span class="version-badge">{{ $appVersion }}</span></dd>
+        </div>
+        <div>
+            <dt>应用名称</dt>
+            <dd>{{ config('app.name') }}</dd>
+        </div>
+        <div>
+            <dt>运行环境</dt>
+            <dd>{{ app()->environment() }}</dd>
+        </div>
+        <div>
+            <dt>PHP 版本</dt>
+            <dd>{{ PHP_VERSION }}</dd>
+        </div>
+    </dl>
+</section>
+
 <section class="health-card health-{{ $health['level'] }}">
     <div>
         <h2>备份健康</h2>
