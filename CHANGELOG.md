@@ -1,5 +1,13 @@
 # 更新日志 / Changelog
 
+## [0.11.1] - 2026-11-29
+
+生产升级热修 / Production upgrade hotfix.
+
+### Fixed
+
+- `Dockerfile` 的 PHP-FPM 启动改为 `php-fpm -F`（强制前台）：新版 `php:8.4-fpm-alpine` 基础镜像默认 `daemonize = yes`，导致 FPM 后台化后 PID 1 立即退出、容器无限重启。此前固定用旧镜像时不会触发，重新构建镜像时必现。已在生产服务器重建镜像并验证稳定运行
+
 ## [0.11.0] - 2026-11-29
 
 写作版 / Writing release.

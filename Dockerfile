@@ -88,7 +88,9 @@ COPY docker/entrypoint.sh /usr/local/bin/entrypoint
 RUN chmod +x /usr/local/bin/entrypoint
 
 ENTRYPOINT ["entrypoint"]
-CMD ["php-fpm"]
+# -F forces foreground mode: newer php-fpm base images default to daemonize=yes,
+# which would make PID 1 exit immediately and the container restart-loop.
+CMD ["php-fpm", "-F"]
 
 FROM nginx:alpine AS web
 
