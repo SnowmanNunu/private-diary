@@ -1,6 +1,10 @@
-# Composer dependencies are installed in a separate stage so the runtime image
-# never needs Composer, git or a build toolchain.
-FROM composer:2 AS vendor
+# syntax=docker/dockerfile:1
+
+# Dependencies are installed in a separate stage so the runtime image never
+# needs Composer, git or a build toolchain. Select the stage with VENDOR_STAGE:
+#   vendor-remote (default) - composer install from composer.json/lock
+#   vendor-local            - reuse deploy/vendor-cache/ (offline / slow networks)
+FROM composer:2 AS vendor-remote
 
 WORKDIR /app
 COPY composer.json composer.lock ./
@@ -12,7 +16,25 @@ RUN composer install \
         --optimize-autoloader \
         --no-scripts
 
+# Optional offline source. Populate deploy/vendor-cache/ on hosts where
+# dependency downloads are slow or blocked, then build with
+# `--build-arg VENDOR_STAGE=vendor-local`. This stage is only built when selected.
+FROM alpine:3.20 AS vendor-local
+
+WORKDIR /app
+COPY deploy/vendor-cache ./vendor
+
 FROM php:8.4-fpm-alpine AS app
+
+# APK_MIRROR is an optional mirror base, e.g.
+# https://mirrors.aliyun.com/alpine/v3.20
+# Leave empty to use the image's official default repositories.
+ARG APK_MIRROR=""
+ARG VENDOR_STAGE=vendor-remote
+
+RUN if [ -n "$APK_MIRROR" ]; then \
+        printf '%s\n' "$APK_MIRROR/main" "$APK_MIRROR/community" > /etc/apk/repositories; \
+    fi
 
 # pdo_sqlite powers the diary database; zip is used by exports/encrypted backups.
 RUN apk add --no-cache libzip-dev oniguruma-dev \
@@ -21,6 +43,10 @@ RUN apk add --no-cache libzip-dev oniguruma-dev \
            php -m | grep -qi "^${ext}$" || docker-php-ext-install -j"$(nproc)" "$ext"; \
        done \
     && apk del .build-deps
+
+# Listen on IPv4 explicitly: some hosts route nginx's 127.0.0.1:9000 poorly
+# when PHP-FPM binds the IPv6 wildcard (:::9000) by default.
+RUN printf 'listen = 0.0.0.0:9000\n' > /usr/local/etc/php-fpm.d/zz-docker.conf
 
 # LibreOffice converts legacy Office documents (doc/xls/ppt) to PDF for the
 # local preview feature. soffice runs headless; CJK fonts keep Chinese text
@@ -41,7 +67,7 @@ RUN apk add --no-cache libreoffice-impress libreoffice-writer libreoffice-calc \
 
 WORKDIR /var/www/html
 
-COPY --from=vendor /app/vendor ./vendor
+COPY --from=${VENDOR_STAGE} /app/vendor ./vendor
 COPY . .
 
 RUN rm -f bootstrap/cache/*.php \

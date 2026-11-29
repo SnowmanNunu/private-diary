@@ -21,6 +21,10 @@
 /storage/*.key
 /storage/pail
 /vendor
+/deploy/vendor-cache/*
+!/deploy/vendor-cache/.gitkeep
+/backups/
+/deploy/.last-upgrade
 _ide_helper.php
 Homestead.json
 Homestead.yaml

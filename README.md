@@ -24,7 +24,7 @@ A self-hosted, single-user diary: Markdown writing, tags and full-text search, c
 - **备份**：SQLite 一致性快照 + 附件打包 + AES-256-GCM 加密 + 异地磁盘，附带恢复演练与审计
 - **设置**：后台配置 S3/COS/R2 凭证、备份口令、每日备份与季度演练时间；敏感值加密存储，无需改 `.env`
 - **离线写作**：可安装的 PWA，断网时写入本机草稿，联网登录后自动同步；Service Worker 只缓存公开静态资源，不缓存日记正文、附件或任何 POST 请求
-- **部署**：Docker Compose 一条命令启动 Web、PHP 与定时任务容器；GitHub Actions 自动跑测试并验证镜像构建
+- **部署**：Docker Compose 一条命令启动 Web、PHP 与定时任务容器；GitHub Actions 自动跑测试并验证镜像构建；`deploy/upgrade.sh` 一键升级（备份 → 构建 → 探活 → 失败自动回滚）
 - **安心机制**：多端/离线同步的版本冲突检测（拒绝静默覆盖并保留副本）、备份健康看板与失败告警、每日写作提醒与连续天数、暗色主题与专注模式
 
 ### 技术栈
@@ -65,7 +65,17 @@ docker compose exec app php artisan diary:user   # 按提示创建唯一用户
 | `app` | PHP-FPM + Laravel，启动时自动生成 `APP_KEY`、建库并迁移 |
 | `scheduler` | 运行 `php artisan schedule:work`，执行每日备份、季度演练、每日健康自检与写作提醒 |
 
-SQLite（`storage/database.sqlite`）与附件、日志、缓存一起放在命名卷 `storage` 中，重建容器不会丢数据；`.env` 从宿主机挂载。备份 S3 凭证仍建议在「设置」页填写。`app` 镜像内置 LibreOffice（`LIBREOFFICE_PATH=/usr/local/bin/soffice`），老版 Office 文档可在线转 PDF 预览，因此镜像体积较大（约数百 MB）。Docker 内不需要系统 cron；**PWA 安装和 Service Worker 需要 HTTPS 或 localhost**，公网部署请在前面加 TLS 反代并把 `APP_URL` 设为 HTTPS 地址。
+SQLite（`storage/database.sqlite`）与附件、日志、缓存一起放在命名卷 `storage` 中，重建容器不会丢数据；`.env` 从宿主机挂载。备份 S3 凭证仍建议在「设置」页填写。`app` 镜像内置 LibreOffice（`LIBREOFFICE_PATH=/usr/local/bin/soffice`），老版 Office 文档可在线转 PDF 预览，因此镜像体积较大（约数百 MB）。Docker 内不需要系统 cron；**PWA 安装和 Service Worker 需要 HTTPS 或 localhost**，公网部署请在前面加 TLS 反代并把 `APP_URL` 设为 HTTPS 地址。`web` 与 `app` 共享网络命名空间（nginx 走 `127.0.0.1:9000`），端口只绑定回环地址，规避部分宿主机的容器间网络问题。
+
+构建参数（网络受限或依赖下载慢时可用）：`APK_MIRROR=https://mirrors.aliyun.com/alpine/v3.20` 切换 apk 源；`VENDOR_STAGE=vendor-local` 复用 `deploy/vendor-cache/` 里的依赖（先把宿主机 `vendor/` 内容放进去），跳过在线 composer 安装。
+
+#### 一键升级
+
+```bash
+./deploy/upgrade.sh v0.9.0      # 升级到指定 tag；留参则取远端最新 tag
+```
+
+脚本会先备份 `storage` 卷（含数据库与附件）和 `.env`，记录当前 Git 提交与镜像，拉取并切换到目标 tag、重建镜像、执行迁移与 `diary:health`，并探活 `/login` 返回 200 才算成功；任何一步失败都会自动回滚到升级前的代码、镜像与数据。备份保留在 `backups/upgrade/<时间戳>/`，状态写在 `deploy/.last-upgrade`。网络受限服务器可加 `APK_MIRROR=... VENDOR_STAGE=vendor-local` 前缀运行。
 
 ### 文件附件
 
@@ -156,7 +166,7 @@ php artisan test
 - **Backups**: consistent SQLite snapshot + attachments, AES-256-GCM encryption, off-site disk, restore drills with audit log
 - **Settings**: configure S3/COS/R2 credentials, backup passphrase, daily backup and quarterly drill schedules in the UI; secrets encrypted at rest, no `.env` editing needed
 - **Offline writing**: installable PWA; drafts are saved locally while offline and synced after you sign in again. The service worker caches only public static assets — never entries, attachments or POST requests
-- **Deployment**: one-command Docker Compose (web, app, scheduler) and GitHub Actions running tests and image builds
+- **Deployment**: one-command Docker Compose (web, app, scheduler), GitHub Actions running tests and image builds, and `deploy/upgrade.sh` for one-click upgrades (backup → build → probe → automatic rollback on failure)
 - **Peace of mind**: revision-based conflict protection (no silent overwrites), backup health dashboard with alerts, daily writing reminders with streaks, dark theme and focus mode
 
 ### Stack
@@ -187,7 +197,17 @@ docker compose up -d --build
 docker compose exec app php artisan diary:user
 ```
 
-Visit `http://localhost:8000/login` (`PORT=8080 docker compose up -d` changes the port). The `web` service is nginx, `app` is PHP-FPM (bootstraps `APP_KEY`, SQLite and migrations), and `scheduler` runs `php artisan schedule:work`. SQLite (`storage/database.sqlite`) and all attachments/logs live in the `storage` named volume; `.env` is bind-mounted from the host. The `app` image bundles LibreOffice (`LIBREOFFICE_PATH=/usr/local/bin/soffice`) so legacy Office files can be converted to PDF for preview; this makes the image fairly large (a few hundred MB). No system cron is needed inside Docker. PWA installation requires HTTPS or localhost — put a TLS reverse proxy in front and set `APP_URL` to the HTTPS address in production.
+Visit `http://localhost:8000/login` (`PORT=8080 docker compose up -d` changes the port). The `web` service is nginx, `app` is PHP-FPM (bootstraps `APP_KEY`, SQLite and migrations), and `scheduler` runs `php artisan schedule:work`. SQLite (`storage/database.sqlite`) and all attachments/logs live in the `storage` named volume; `.env` is bind-mounted from the host. The `app` image bundles LibreOffice (`LIBREOFFICE_PATH=/usr/local/bin/soffice`) so legacy Office files can be converted to PDF for preview; this makes the image fairly large (a few hundred MB). No system cron is needed inside Docker. PWA installation requires HTTPS or localhost — put a TLS reverse proxy in front and set `APP_URL` to the HTTPS address in production. `web` shares the `app` network namespace (nginx reaches FPM at `127.0.0.1:9000`) and the published port binds to loopback only, avoiding container-to-container routing issues on some hosts.
+
+Build arguments help on restricted or slow networks: `APK_MIRROR=https://mirrors.aliyun.com/alpine/v3.20` switches the apk mirror; `VENDOR_STAGE=vendor-local` reuses dependencies from `deploy/vendor-cache/` (copy your host `vendor/` there first) and skips the online composer install.
+
+#### One-click upgrade
+
+```bash
+./deploy/upgrade.sh v0.9.0      # upgrade to a tag; omit to use the latest remote tag
+```
+
+The script backs up the `storage` volume (database and attachments) and `.env`, records the current Git commit and images, fetches and checks out the target tag, rebuilds images, runs migrations and `diary:health`, and probes `/login` for HTTP 200 before declaring success. Any failure automatically rolls back code, images and data to the pre-upgrade state. Backups are kept under `backups/upgrade/<timestamp>/` and the state in `deploy/.last-upgrade`. On restricted servers prefix with `APK_MIRROR=... VENDOR_STAGE=vendor-local`.
 
 ### File attachments
 

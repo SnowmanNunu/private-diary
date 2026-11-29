@@ -1,5 +1,21 @@
 # 更新日志 / Changelog
 
+## [0.9.0] - 2026-11-29
+
+可运维版本 / Operability release.
+
+### Added
+
+- `deploy/upgrade.sh` 一键升级：备份 `storage` 卷与 `.env` → 拉取切换 tag → 重建镜像 → 迁移 + `diary:health` + `/login` 探活，任一失败自动回滚代码 / 镜像 / 数据；状态写入 `deploy/.last-upgrade`
+- Dockerfile 支持 `APK_MIRROR`（apk 镜像源）与 `VENDOR_STAGE=vendor-local`（复用 `deploy/vendor-cache/` 离线依赖）构建参数，网络受限服务器无需手工改文件
+- Dockerfile 固化 PHP-FPM 监听 `0.0.0.0:9000`，避免默认 IPv6 通配导致 nginx 502
+
+### Changed
+
+- `docker-compose.yml`：`web` 与 `app` 共享网络命名空间（nginx 走 `127.0.0.1:9000`）、端口只绑回环、构建参数透传；与生产服务器实际适配完全一致
+- `.dockerignore` / `.gitignore` 排除 `backups/`、`deploy/vendor-cache/` 与升级状态文件
+- README 中英双语补充构建参数与一键升级说明
+
 ## [0.8.1] - 2026-11-29
 
 生产部署修复版本 / Production deployment fixes.

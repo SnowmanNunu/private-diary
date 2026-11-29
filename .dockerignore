@@ -5,6 +5,7 @@
 .env.production
 node_modules
 vendor
+backups
 bootstrap/cache/*.php
 public/build
 public/hot
