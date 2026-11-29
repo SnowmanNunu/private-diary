@@ -4,7 +4,9 @@ services:
       context: .
       target: web
     ports:
-      - "${PORT:-8000}:80"
+      # Bind to loopback only: a reverse proxy (or local dev browser) reaches it,
+      # but the container is never exposed directly to the public internet.
+      - "127.0.0.1:${PORT:-8000}:80"
     depends_on:
       - app
     restart: unless-stopped
@@ -27,6 +29,7 @@ services:
     volumes:
       - ./.env:/var/www/html/.env
       - storage:/var/www/html/storage
+      - ./docker/php-uploads.ini:/usr/local/etc/php/conf.d/uploads.ini:ro
     restart: unless-stopped
 
   scheduler:
@@ -42,6 +45,7 @@ services:
     volumes:
       - ./.env:/var/www/html/.env
       - storage:/var/www/html/storage
+      - ./docker/php-uploads.ini:/usr/local/etc/php/conf.d/uploads.ini:ro
     depends_on:
       - app
     restart: unless-stopped

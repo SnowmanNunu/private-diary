@@ -1,5 +1,21 @@
 # 更新日志 / Changelog
 
+## [0.8.1] - 2026-11-29
+
+生产部署修复版本 / Production deployment fixes.
+
+### Fixed
+
+- 附件上传失败：生产环境中 `storage/app/private` 以 root 创建（700），www-data 无法写入导致 500；部署时修正属主（`82:82 750`）
+- PHP 默认 `upload_max_filesize=2M` 导致超过 2 MB 的图片 / 文档被静默拒绝；新增 `docker/php-uploads.ini`（32M / 170M / 256M）并挂载到 app 与 scheduler
+- 附件预览 500：`sizeLabel()` 依赖 `Number::fileSize()` 所需的 `intl` 扩展，而 Docker PHP 镜像未安装；改为纯 PHP 实现，去除隐藏依赖，无需 intl
+
+### Changed
+
+- `docker-compose.yml`：容器端口绑定回环地址 `127.0.0.1`，并挂载上传配置
+- `docker/nginx.conf`：`client_max_body_size` 提升到 160m，匹配 6 个 × 20 MB 文档附件
+- 新增 2 项预览 / 大小格式测试，全套 108 项通过（591 断言）
+
 ## [0.8.0] - 2026-11-27
 
 附件在线预览版本 / Attachment preview release.

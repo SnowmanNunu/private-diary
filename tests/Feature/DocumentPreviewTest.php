@@ -251,6 +251,37 @@ SH;
             ->assertOk()->assertSee(route('attachments.preview', $attachment), false);
     }
 
+    public function test_image_preview_renders_without_intl_extension(): void
+    {
+        Storage::fake('local');
+        $user = User::factory()->create();
+        $attachment = $this->makeAttachment($user, 'photo.jpg', 'image/jpeg', str_repeat('x', 41728), 'image');
+
+        $response = $this->actingAs($user)->get(route('attachments.preview', $attachment))
+            ->assertOk()
+            ->assertSee('photo.jpg')
+            ->assertSee('40.8 KB');
+
+        $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+    }
+
+    public function test_size_label_formats_all_units_without_intl(): void
+    {
+        $attachment = new Attachment;
+
+        $attachment->size = 512;
+        $this->assertSame('512 B', $attachment->sizeLabel());
+
+        $attachment->size = 2048;
+        $this->assertSame('2.0 KB', $attachment->sizeLabel());
+
+        $attachment->size = 3 * 1024 * 1024;
+        $this->assertSame('3.0 MB', $attachment->sizeLabel());
+
+        $attachment->size = 5 * 1024 * 1024 * 1024;
+        $this->assertSame('5.0 GB', $attachment->sizeLabel());
+    }
+
     private function makeAttachment(
         User $user,
         string $name,

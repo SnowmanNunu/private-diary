@@ -6,7 +6,6 @@ use App\Services\AttachmentTypes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Number;
 
 class Attachment extends Model
 {
@@ -41,7 +40,18 @@ class Attachment extends Model
 
     public function sizeLabel(): string
     {
-        return Number::fileSize((int) $this->size, precision: 1);
+        $bytes = (int) $this->size;
+        $units = ['B', 'KB', 'MB', 'GB', 'TB'];
+        $unit = 0;
+
+        while (abs($bytes) >= 1024 && $unit < count($units) - 1) {
+            $bytes /= 1024;
+            $unit++;
+        }
+
+        $value = $unit === 0 ? (string) (int) $bytes : number_format($bytes, 1, '.', '');
+
+        return $value.' '.$units[$unit];
     }
 
     public function markdown(string $url): string
