@@ -77,6 +77,8 @@ SQLite（`storage/database.sqlite`）与附件、日志、缓存一起放在命�
 
 脚本会先备份 `storage` 卷（含数据库与附件）和 `.env`，记录当前 Git 提交与镜像，拉取并切换到目标 tag、重建镜像、执行迁移与 `diary:health`，并探活 `/login` 返回 200 才算成功；任何一步失败都会自动回滚到升级前的代码、镜像与数据。备份保留在 `backups/upgrade/<时间戳>/`，状态写在 `deploy/.last-upgrade`。网络受限服务器可加 `APK_MIRROR=... VENDOR_STAGE=vendor-local` 前缀运行。
 
+> 当前生产环境有手工适配的 `docker-compose.yml` 和固定端口 `PORT=8100`，一键脚本的自动回滚可能覆盖这些改动，请改用手动流程。完整的备份路径、逐步升级与回滚步骤、发布规范见 [DEPLOYMENT.md](DEPLOYMENT.md)。
+
 ### 写作与模板
 
 写日记页顶部有 Markdown 工具栏、分栏预览开关与模板选择器：
@@ -218,6 +220,8 @@ Build arguments help on restricted or slow networks: `APK_MIRROR=https://mirrors
 ```
 
 The script backs up the `storage` volume (database and attachments) and `.env`, records the current Git commit and images, fetches and checks out the target tag, rebuilds images, runs migrations and `diary:health`, and probes `/login` for HTTP 200 before declaring success. Any failure automatically rolls back code, images and data to the pre-upgrade state. Backups are kept under `backups/upgrade/<timestamp>/` and the state in `deploy/.last-upgrade`. On restricted servers prefix with `APK_MIRROR=... VENDOR_STAGE=vendor-local`.
+
+> The current production host has a manually adapted `docker-compose.yml` and a fixed `PORT=8100`; the script's automatic rollback could overwrite them. Use the manual runbook instead. [DEPLOYMENT.md](DEPLOYMENT.md) documents backup paths, step-by-step upgrades, rollback and the release checklist.
 
 ### Writing and templates
 

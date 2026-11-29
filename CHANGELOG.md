@@ -8,6 +8,7 @@
 
 - 系统版本显示：新增 `VERSION` 文件作为版本来源、`App\Support\AppVersion` 统一解析（`APP_VERSION` 环境变量可覆盖），设置页「系统信息」卡片与全站页脚均显示当前版本；新增 `ROADMAP.md` 记录后续版本计划（v0.12 连接版因涉及鉴权边界暂缓，待确认安全模型）
 - 系统信息卡片展示系统版本、应用名称、运行环境与 PHP 版本
+- 新增 `DEPLOYMENT.md` 运维与发布手册：开发环境与版本号规范、打 tag 推送两端、生产升级逐步流程、备份路径与回滚、已知陷阱表；web 镜像构建文件 `deploy/Dockerfile.web-fast` 纳入仓库，使静态资源重建可复现
 
 ### Changed
 

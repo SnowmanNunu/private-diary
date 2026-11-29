@@ -1,9 +1,9 @@
 # 开发路线图 / Roadmap
 
-本文件记录「下一阶段」的开发计划。当前稳定版本：**v0.11.1**。
+本文件记录「下一阶段」的开发计划。当前稳定版本：**v0.11.2**。
 路线图中的版本均为**规划中**，尚未开工；每项在动工前会再确认范围与安全边界。
 
-This file records the next-stage development plan. Current stable release: **v0.11.1**.
+This file records the next-stage development plan. Current stable release: **v0.11.2**.
 All versions below are **planned only**; scope and security boundaries will be confirmed before work begins.
 
 ---

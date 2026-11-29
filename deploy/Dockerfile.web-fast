@@ -1,0 +1,14 @@
+FROM alpine:3.20
+
+# Build nginx from the cached alpine base with domestic apk mirrors, avoiding
+# the slow nginx:alpine pull from Docker Hub and the broken nginx 1.31 image.
+# Build from the repository root:
+#   docker build --network=host -f deploy/Dockerfile.web-fast -t <web-image>:rollback .
+RUN printf "https://mirrors.aliyun.com/alpine/v3.20/main\nhttps://mirrors.aliyun.com/alpine/v3.20/community\n" > /etc/apk/repositories \
+    && apk add --no-cache nginx
+
+COPY docker/nginx.conf /etc/nginx/http.d/default.conf
+COPY public /var/www/html/public
+
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
