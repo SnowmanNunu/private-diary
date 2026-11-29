@@ -6,7 +6,8 @@
 <div class="editor-head">
     <div>
         <h1>{{ $entry?->exists ? '编辑日记' : '写日记' }}</h1>
-        <p class="muted save-state" id="save-state">输入内容会自动保存。</p>
+        <p class="muted save-state" id="save-state" data-state="idle">输入内容会自动保存。</p>
+        <p class="muted word-count" id="word-count"></p>
     </div>
     <div class="editor-date">
         <label for="editor-date-picker">日期</label>
@@ -25,6 +26,31 @@
     <button type="button" id="preview-toggle">预览</button>
     <button type="button" id="focus-toggle">专注</button>
 </div>
+
+@if (! empty($templates))
+    <div class="template-bar">
+        <label for="template-select">日记模板</label>
+        <select id="template-select">
+            <option value="">选择模板…</option>
+            @foreach ($templates as $key => $template)
+                <option value="{{ $key }}" data-hint="{{ $template['hint'] ?? '' }}">{{ $template['label'] ?? $key }}</option>
+            @endforeach
+        </select>
+        <button type="button" id="template-apply">套用</button>
+        <span class="muted template-hint" id="template-hint">套用模板会替换正文，已有内容会先询问。</span>
+    </div>
+@endif
+
+<section class="draft-banner" id="draft-banner" hidden>
+    <div>
+        <strong>已恢复本机草稿</strong>
+        <p class="muted" id="draft-banner-time"></p>
+    </div>
+    <div class="draft-banner-actions">
+        <button type="button" id="draft-keep">保留继续写</button>
+        <button type="button" id="draft-discard" class="danger">丢弃草稿</button>
+    </div>
+</section>
 
 @if ($conflict)
     <section class="conflict-card">
@@ -202,6 +228,15 @@
     const state = document.getElementById('save-state');
     const previewPane = document.getElementById('preview-pane');
     const previewToggle = document.getElementById('preview-toggle');
+    const wordCount = document.getElementById('word-count');
+    const templateSelect = document.getElementById('template-select');
+    const templateApply = document.getElementById('template-apply');
+    const templateHint = document.getElementById('template-hint');
+    const draftBanner = document.getElementById('draft-banner');
+    const draftBannerTime = document.getElementById('draft-banner-time');
+    const draftKeep = document.getElementById('draft-keep');
+    const draftDiscard = document.getElementById('draft-discard');
+    const templates = @json($templates);
     const picker = document.getElementById('editor-date-picker');
     const previewUrl = '{{ route('diary.preview') }}';
     const uploadUrl = '{{ route('attachments.store', $date) }}';
@@ -222,6 +257,17 @@
         });
     }
 
+    function setSaveState(kind, text) {
+        if (!state) return;
+        state.dataset.state = kind;
+        state.textContent = text;
+    }
+
+    function updateWordCount() {
+        if (!wordCount) return;
+        wordCount.textContent = '共 ' + body.value.replace(/\s/g, '').length + ' 字';
+    }
+
     const restored = drafts ? drafts.get(entryDate) : null;
     if (restored && restored.pending) {
         title.value = restored.title;
@@ -229,7 +275,24 @@
         body.value = restored.body;
         setRadio('mood', restored.mood);
         setRadio('weather', restored.weather);
-        state.textContent = '已恢复本机草稿（' + new Date(restored.updatedAt).toLocaleString('zh-CN') + '），联网后自动同步。';
+        const savedAt = new Date(restored.updatedAt).toLocaleString('zh-CN');
+        setSaveState('draft', '已恢复本机草稿（' + savedAt + '），联网后自动同步。');
+        if (draftBanner && draftBannerTime) {
+            draftBannerTime.textContent = '保存于 ' + savedAt + '。这份草稿可能比服务器上的内容更新。';
+            draftBanner.hidden = false;
+        }
+    }
+    updateWordCount();
+
+    if (draftKeep) {
+        draftKeep.addEventListener('click', () => { draftBanner.hidden = true; });
+    }
+    if (draftDiscard) {
+        draftDiscard.addEventListener('click', () => {
+            if (!confirm('丢弃本机草稿并重新载入服务器版本？未同步的内容将无法恢复。')) return;
+            if (drafts) drafts.remove(entryDate);
+            window.location.reload();
+        });
     }
 
     async function postJson(url, payload) {
@@ -272,7 +335,7 @@
 
     function showConflict(data) {
         conflictLock = true;
-        state.textContent = '版本冲突：本机内容已保留，等待你选择。';
+        setSaveState('conflict', '版本冲突：本机内容已保留，等待你选择。');
         if (drafts) drafts.markConflict(entryDate, data);
 
         const card = document.createElement('section');
@@ -316,16 +379,16 @@
             forceInput.value = '1';
             conflictLock = false;
             card.remove();
-            state.textContent = '正在覆盖…';
+            setSaveState('saving', '正在覆盖…');
             try {
                 const result = await postJson(form.action, Object.assign(collect(), { autosave: true }));
                 currentRevision = result.revision;
                 revisionInput.value = String(result.revision);
                 forceInput.value = '0';
-                state.textContent = '已用本机内容覆盖 ' + result.saved_at;
+                setSaveState('saved', '已用本机内容覆盖 ' + result.saved_at);
                 if (drafts) drafts.clearConflict(entryDate, currentRevision);
             } catch (e) {
-                state.textContent = '覆盖失败，请手动保存。';
+                setSaveState('offline', '覆盖失败，请手动保存。');
             }
         });
 
@@ -336,7 +399,7 @@
 
     function scheduleSave() {
         if (conflictLock) return;
-        state.textContent = '正在保存…';
+        setSaveState('saving', '正在保存…');
         if (drafts) drafts.put(entryDate, collect());
         clearTimeout(timer);
         timer = setTimeout(async () => {
@@ -345,54 +408,92 @@
                 currentRevision = data.revision;
                 revisionInput.value = String(data.revision);
                 forceInput.value = '0';
-                state.textContent = '已自动保存 ' + data.saved_at;
+                setSaveState('saved', '已自动保存 ' + data.saved_at);
                 if (drafts) drafts.markSynced(entryDate);
             } catch (e) {
                 if (e.status === 409 && e.body && e.body.conflict) {
                     showConflict(e.body);
                     return;
                 }
-                state.textContent = '当前离线或保存失败：已存到本机草稿，联网后自动同步。';
+                setSaveState('offline', '当前离线或保存失败：已存到本机草稿，联网后自动同步。');
                 if (drafts) drafts.requestBackgroundSync();
             }
         }, 1200);
     }
 
+    async function renderPreview() {
+        try {
+            const data = await postJson(previewUrl, { body: body.value });
+            previewPane.innerHTML = data.html;
+        } catch (e) {
+            previewPane.textContent = '预览失败。';
+        }
+    }
+
     function schedulePreview() {
         if (previewPane.hidden) return;
         clearTimeout(previewTimer);
-        previewTimer = setTimeout(async () => {
-            try {
-                const data = await postJson(previewUrl, { body: body.value });
-                previewPane.innerHTML = data.html;
-            } catch (e) {
-                previewPane.textContent = '预览失败。';
-            }
-        }, 250);
+        previewTimer = setTimeout(renderPreview, 250);
+    }
+
+    function setPreview(on) {
+        previewPane.hidden = !on;
+        document.getElementById('editor-grid').classList.toggle('with-preview', on);
+        previewToggle.textContent = on ? '收起预览' : '预览';
+        try { localStorage.setItem('private-diary:preview', on ? '1' : '0'); } catch (e) { /* 隐私模式 */ }
+        if (on) renderPreview();
+    }
+
+    let previewRemembered = false;
+    try { previewRemembered = localStorage.getItem('private-diary:preview') === '1'; } catch (e) { /* 隐私模式 */ }
+    if (previewRemembered) setPreview(true);
+
+    let syncingScroll = false;
+    function syncScroll(from, to) {
+        if (syncingScroll) return;
+        const fromMax = from.scrollHeight - from.clientHeight;
+        const toMax = to.scrollHeight - to.clientHeight;
+        if (fromMax <= 0 || toMax <= 0) return;
+        syncingScroll = true;
+        to.scrollTop = (from.scrollTop / fromMax) * toMax;
+        requestAnimationFrame(() => { syncingScroll = false; });
+    }
+    body.addEventListener('scroll', () => { if (!previewPane.hidden) syncScroll(body, previewPane); });
+    previewPane.addEventListener('scroll', () => { if (!previewPane.hidden) syncScroll(previewPane, body); });
+
+    function applyTemplate() {
+        const key = templateSelect ? templateSelect.value : '';
+        const tpl = templates[key];
+        if (!tpl) return;
+        if (body.value.trim() && !confirm('当前正文已有内容，套用「' + (tpl.label || key) + '」会替换它。继续吗？')) return;
+        body.value = typeof tpl.body === 'string' ? tpl.body : '';
+        if (tpl.title && !title.value.trim()) title.value = tpl.title;
+        if (tpl.tags && !tags.value.trim()) tags.value = tpl.tags;
+        if (tpl.mood) setRadio('mood', tpl.mood);
+        if (tpl.weather) setRadio('weather', tpl.weather);
+        body.dispatchEvent(new Event('input', { bubbles: true }));
+        updateWordCount();
+        setSaveState('saving', '已套用模板，正在保存…');
+        body.focus();
+    }
+    if (templateApply) templateApply.addEventListener('click', applyTemplate);
+    if (templateSelect) {
+        templateSelect.addEventListener('change', () => {
+            const tpl = templates[templateSelect.value];
+            if (templateHint) templateHint.textContent = tpl ? (tpl.hint || '') : '套用模板会替换正文，已有内容会先询问。';
+        });
     }
 
     [title, tags, body].forEach((el) => el.addEventListener('input', () => {
         scheduleSave();
         schedulePreview();
+        updateWordCount();
     }));
 
     document.querySelectorAll('input[name="mood"], input[name="weather"]')
         .forEach((el) => el.addEventListener('change', scheduleSave));
 
-    previewToggle.addEventListener('click', async () => {
-        const showing = !previewPane.hidden;
-        previewPane.hidden = showing;
-        document.getElementById('editor-grid').classList.toggle('with-preview', !showing);
-        previewToggle.textContent = showing ? '预览' : '返回编辑';
-        if (!showing) {
-            try {
-                const data = await postJson(previewUrl, { body: body.value });
-                previewPane.innerHTML = data.html;
-            } catch (e) {
-                previewPane.textContent = '预览失败。';
-            }
-        }
-    });
+    previewToggle.addEventListener('click', () => setPreview(previewPane.hidden));
 
     document.querySelectorAll('[data-md]').forEach((button) => {
         button.addEventListener('click', () => {
@@ -550,7 +651,7 @@
         if (drafts && !navigator.onLine) {
             event.preventDefault();
             drafts.put(entryDate, collect());
-            state.textContent = '当前离线：已保存到本机草稿。';
+            setSaveState('offline', '当前离线：已保存到本机草稿。');
             drafts.requestBackgroundSync();
         }
     });

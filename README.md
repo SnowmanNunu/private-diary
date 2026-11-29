@@ -14,7 +14,7 @@ A self-hosted, single-user diary: Markdown writing, tags and full-text search, c
 
 ### 功能特性
 
-- **写作**：按日期一篇，Markdown 编辑与实时预览，1.2 秒防抖自动保存，`Ctrl/⌘ + S` 手动保存
+- **写作**：按日期一篇，Markdown 双栏实时预览，1.2 秒防抖自动保存与状态提示，`Ctrl/⌘ + S` 手动保存；本机草稿可显式恢复或丢弃；内置 6 套可自定义日记模板
 - **整理**：逗号分隔标签、带 SVG 图标的心情/天气记录与筛选、关键词高亮、日期范围筛选、中文全文搜索（FTS5 trigram，短词用子串兜底）
 - **回顾**：月历视图、去年今日 / 去年同日、年度报告（篇数/字数/连续天数热力图、每月篇数、心情/天气分布、常用标签）、时间轴漫游（按年月倒序翻看、「随机回到那一天」）
 - **附件**：私有图片与文档上传（PDF、Word、Excel、PPT、TXT、CSV、ZIP），鉴权路由访问、全部格式支持在线预览，删除日记时同步清理文件；点「插入」可把附件链接写进正文
@@ -76,6 +76,14 @@ SQLite（`storage/database.sqlite`）与附件、日志、缓存一起放在命�
 ```
 
 脚本会先备份 `storage` 卷（含数据库与附件）和 `.env`，记录当前 Git 提交与镜像，拉取并切换到目标 tag、重建镜像、执行迁移与 `diary:health`，并探活 `/login` 返回 200 才算成功；任何一步失败都会自动回滚到升级前的代码、镜像与数据。备份保留在 `backups/upgrade/<时间戳>/`，状态写在 `deploy/.last-upgrade`。网络受限服务器可加 `APK_MIRROR=... VENDOR_STAGE=vendor-local` 前缀运行。
+
+### 写作与模板
+
+写日记页顶部有 Markdown 工具栏、分栏预览开关与模板选择器：
+
+- **自动保存**：输入后 1.2 秒写入本机草稿并尝试同步，状态点区分保存中 / 已保存 / 草稿 / 离线 / 冲突；刷新页面会提示恢复本机草稿，可选择保留或丢弃。
+- **双栏预览**：点「预览」在右侧实时渲染，刷新后记住上次选择；两侧滚动同步，窄屏自动改为上下排列。
+- **日记模板**：日常记录、晨间计划、每日复盘、感恩日记、旅行手记、读书笔记。套用时只替换正文（已有内容会先询问），标题与标签仅在为空时填入，心情/天气按模板设置。模板定义在 `config/diary.php` 的 `templates`，可自行增删。
 
 ### 文件附件
 
@@ -156,7 +164,7 @@ php artisan test
 
 ### Features
 
-- **Write**: one entry per day, Markdown editor with live preview, debounced autosave (1.2s), `Ctrl/⌘ + S` to save
+- **Write**: one entry per day, Markdown editor with split live preview, debounced autosave (1.2s) with status cues, `Ctrl/⌘ + S` to save; restorable local drafts and six customizable templates
 - **Organize**: comma-separated tags, mood and weather with SVG icons and filters, highlighted search matches, date-range filtering, Chinese full-text search (SQLite FTS5 trigram with substring fallback)
 - **Reflect**: monthly calendar, "on this day last year" on the list and reading pages, annual report (entry/word/streak stats, heatmap, monthly counts, mood & weather distribution, top tags), and a timeline to browse by month with a "jump to a random day" button
 - **Attachments**: private image and document uploads (PDF, Word, Excel, PPT, TXT, CSV, ZIP) served through authenticated routes, with in-browser preview for every format, removable with their entry; insert a link into the entry with one click
@@ -208,6 +216,14 @@ Build arguments help on restricted or slow networks: `APK_MIRROR=https://mirrors
 ```
 
 The script backs up the `storage` volume (database and attachments) and `.env`, records the current Git commit and images, fetches and checks out the target tag, rebuilds images, runs migrations and `diary:health`, and probes `/login` for HTTP 200 before declaring success. Any failure automatically rolls back code, images and data to the pre-upgrade state. Backups are kept under `backups/upgrade/<timestamp>/` and the state in `deploy/.last-upgrade`. On restricted servers prefix with `APK_MIRROR=... VENDOR_STAGE=vendor-local`.
+
+### Writing and templates
+
+The editor has a Markdown toolbar, a split-preview toggle and a template picker:
+
+- **Autosave**: edits are queued locally and synced after a 1.2s debounce; the status dot distinguishes saving / saved / draft / offline / conflict. After a reload, a banner offers to keep or discard the local draft.
+- **Split preview**: Markdown renders live beside the textarea, the toggle is remembered across reloads, and the two panes scroll together. Narrow screens stack them vertically.
+- **Templates**: daily log, morning plan, daily review, gratitude, travel and reading notes. Applying one replaces the body after confirmation, fills an empty title/tags, and sets mood/weather when the template defines them. Templates live in `templates` in `config/diary.php` and can be customized.
 
 ### File attachments
 

@@ -106,6 +106,7 @@ class DiaryController extends Controller
             'entry' => $entry,
             'moods' => config('diary.moods'),
             'weathers' => config('diary.weather'),
+            'templates' => config('diary.templates', []),
             'icons' => $this->icons,
             'conflict' => session('conflict'),
             'conflicts' => EntryConflict::where('user_id', Auth::id())
