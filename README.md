@@ -16,7 +16,7 @@ A self-hosted, single-user diary: Markdown writing, tags and full-text search, c
 
 - **写作**：按日期一篇，Markdown 编辑与实时预览，1.2 秒防抖自动保存，`Ctrl/⌘ + S` 手动保存
 - **整理**：逗号分隔标签、带 SVG 图标的心情/天气记录与筛选、关键词高亮、日期范围筛选、中文全文搜索（FTS5 trigram，短词用子串兜底）
-- **回顾**：月历视图、去年今日 / 去年同日
+- **回顾**：月历视图、去年今日 / 去年同日、年度报告（篇数/字数/连续天数热力图、每月篇数、心情/天气分布、常用标签）、时间轴漫游（按年月倒序翻看、「随机回到那一天」）
 - **附件**：私有图片与文档上传（PDF、Word、Excel、PPT、TXT、CSV、ZIP），鉴权路由访问、全部格式支持在线预览，删除日记时同步清理文件；点「插入」可把附件链接写进正文
 - **导出与导入**：Markdown ZIP（按年分目录、图片/文档相对链接、`manifest.json`）与结构化 JSON；导入支持按日期幂等、冲突策略与附件恢复
 - **统计**：年度篇数/字数/连续天数、写作热力图、每月篇数与常用标签
@@ -158,7 +158,7 @@ php artisan test
 
 - **Write**: one entry per day, Markdown editor with live preview, debounced autosave (1.2s), `Ctrl/⌘ + S` to save
 - **Organize**: comma-separated tags, mood and weather with SVG icons and filters, highlighted search matches, date-range filtering, Chinese full-text search (SQLite FTS5 trigram with substring fallback)
-- **Reflect**: monthly calendar, "on this day last year" on the list and reading pages
+- **Reflect**: monthly calendar, "on this day last year" on the list and reading pages, annual report (entry/word/streak stats, heatmap, monthly counts, mood & weather distribution, top tags), and a timeline to browse by month with a "jump to a random day" button
 - **Attachments**: private image and document uploads (PDF, Word, Excel, PPT, TXT, CSV, ZIP) served through authenticated routes, with in-browser preview for every format, removable with their entry; insert a link into the entry with one click
 - **Export & import**: Markdown ZIP (yearly folders, relative image links, `manifest.json`) and structured JSON; date-based idempotent import with conflict strategies and image restoration
 - **Stats**: annual entry/word counts, streaks, contribution-style heatmap, monthly counts and top tags

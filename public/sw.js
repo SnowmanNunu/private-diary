@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const CACHE = 'private-diary-shell-v4';
+const CACHE = 'private-diary-shell-v5';
 const SHELL = [
     '/offline',
     '/css/app.css',

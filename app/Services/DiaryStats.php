@@ -78,6 +78,37 @@ class DiaryStats
         ];
     }
 
+    /**
+     * 年度回顾：在 forYear 的基础上补充心情 / 天气分布与"They said"式的小结。
+     * 只读聚合，全部按当前登录用户隔离，null 值不参与统计。
+     */
+    public function forReport(int $year): array
+    {
+        $report = $this->forYear($year);
+
+        $moodCounts = array_fill_keys(array_keys(config('diary.moods', [])), 0);
+        $weatherCounts = array_fill_keys(array_keys(config('diary.weather', [])), 0);
+
+        $entries = Entry::where('user_id', Auth::id())
+            ->whereYear('entry_date', $year)
+            ->get(['mood', 'weather']);
+
+        foreach ($entries as $entry) {
+            if ($entry->mood !== null && array_key_exists($entry->mood, $moodCounts)) {
+                $moodCounts[$entry->mood]++;
+            }
+
+            if ($entry->weather !== null && array_key_exists($entry->weather, $weatherCounts)) {
+                $weatherCounts[$entry->weather]++;
+            }
+        }
+
+        $report['moods'] = $moodCounts;
+        $report['weathers'] = $weatherCounts;
+
+        return $report;
+    }
+
     private function longestStreak(array $dates): int
     {
         if ($dates === []) {

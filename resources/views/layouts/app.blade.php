@@ -20,7 +20,7 @@
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
     <link rel="icon" href="{{ asset('icons/icon.svg') }}" type="image/svg+xml">
     <link rel="apple-touch-icon" href="{{ asset('icons/icon-192.png') }}">
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}?v=7">
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}?v=8">
 </head>
 <body>
 <div class="shell">
@@ -34,6 +34,8 @@
                 <a class="{{ request()->routeIs('diary.index', 'diary.show') ? 'active' : '' }}" href="{{ route('diary.index') }}">日记</a>
                 <a class="{{ request()->routeIs('diary.calendar') ? 'active' : '' }}" href="{{ route('diary.calendar') }}">日历</a>
                 <a class="{{ request()->routeIs('diary.stats') ? 'active' : '' }}" href="{{ route('diary.stats') }}">统计</a>
+                <a class="{{ request()->routeIs('diary.report') ? 'active' : '' }}" href="{{ route('diary.report') }}">回顾</a>
+                <a class="{{ request()->routeIs('diary.timeline*') ? 'active' : '' }}" href="{{ route('diary.timeline') }}">时间轴</a>
                 <a class="{{ request()->routeIs('diary.export', 'diary.import*') ? 'active' : '' }}" href="{{ route('diary.export') }}">导出</a>
                 <a class="{{ request()->routeIs('settings.*') ? 'active' : '' }}" href="{{ route('settings.index') }}">设置</a>
                 <a class="{{ request()->routeIs('security.*', 'two-factor.*') ? 'active' : '' }}" href="{{ route('security.index') }}">安全</a>

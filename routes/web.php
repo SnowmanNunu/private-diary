@@ -5,7 +5,9 @@ use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\DiaryController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\ImportController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SecurityController;
+use App\Http\Controllers\TimelineController;
 use App\Http\Controllers\StatsController;
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\SettingsController;
@@ -74,6 +76,9 @@ Route::middleware(['auth', EnsureTwoFactorIsVerified::class])->group(function ()
 
     Route::get('/calendar', [CalendarController::class, 'index'])->name('diary.calendar');
     Route::get('/stats', [StatsController::class, 'index'])->name('diary.stats');
+    Route::get('/report', [ReportController::class, 'index'])->name('diary.report');
+    Route::get('/timeline', [TimelineController::class, 'index'])->name('diary.timeline');
+    Route::get('/timeline/random', [TimelineController::class, 'random'])->name('diary.timeline.random');
     Route::get('/export', [ExportController::class, 'index'])->name('diary.export');
     Route::get('/import', [ImportController::class, 'index'])->name('diary.import');
     Route::post('/import/preview', [ImportController::class, 'preview'])->name('diary.import.preview');
