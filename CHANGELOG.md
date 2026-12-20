@@ -19,6 +19,10 @@
 
 - CSS 升 v12、Service Worker 缓存升 v9；`VERSION` → v0.13.0
 
+### Fixed
+
+- 依赖安全更新：Laravel 13.48.0、Guzzle 8.8.1、Symfony 8.2.x、Carbon 3.16.0 等；`composer audit` 从 41 项公告降为 0，测试保持全绿
+
 ### Tests
 
 - 新增 `DiaryV013Test` 10 项；全套 134 项 / 744 断言通过
