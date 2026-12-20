@@ -73,6 +73,7 @@ Route::middleware(['auth', EnsureTwoFactorIsVerified::class])->group(function ()
     Route::get('/diary', [DiaryController::class, 'index'])->name('diary.index');
     Route::get('/diary/create', [DiaryController::class, 'create'])->name('diary.create');
     Route::post('/diary/preview', [DiaryController::class, 'preview'])->name('diary.preview');
+    Route::post('/diary/suggest-tags', [DiaryController::class, 'suggestTags'])->name('diary.suggest-tags');
 
     Route::get('/calendar', [CalendarController::class, 'index'])->name('diary.calendar');
     Route::get('/stats', [StatsController::class, 'index'])->name('diary.stats');

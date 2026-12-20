@@ -15,7 +15,8 @@ A self-hosted, single-user diary: Markdown writing, tags and full-text search, c
 ### 功能特性
 
 - **写作**：按日期一篇，Markdown 双栏实时预览，1.2 秒防抖自动保存与状态提示，`Ctrl/⌘ + S` 手动保存；本机草稿可显式恢复或丢弃；内置 6 套可自定义日记模板
-- **整理**：逗号分隔标签、带 SVG 图标的心情/天气记录与筛选、关键词高亮、日期范围筛选、中文全文搜索（FTS5 trigram，短词用子串兜底）
+- **整理**：逗号分隔标签、带 SVG 图标的心情/天气记录与筛选、关键词高亮、日期范围筛选、中文全文搜索（FTS5 trigram，短词用子串兜底）；搜索支持 `tag:` / `mood:` / `from:` 前缀
+- **智能整理（v0.13）**：编辑器「建议标签」从正文给出候选（需点选确认，不改历史内容）；阅读页按本地索引推荐相似日记；列表页有温和的写作/心情提醒。全部在本机分析，可用 `DIARY_SMART_ENABLED=false` 关闭
 - **回顾**：月历视图、去年今日 / 去年同日、年度报告（篇数/字数/连续天数热力图、每月篇数、心情/天气分布、常用标签）、时间轴漫游（按年月倒序翻看、「随机回到那一天」）
 - **附件**：私有图片与文档上传（PDF、Word、Excel、PPT、TXT、CSV、ZIP），鉴权路由访问、全部格式支持在线预览，删除日记时同步清理文件；点「插入」可把附件链接写进正文
 - **导出与导入**：Markdown ZIP（按年分目录、图片/文档相对链接、`manifest.json`）与结构化 JSON；导入支持按日期幂等、冲突策略与附件恢复
@@ -128,7 +129,7 @@ SQLite（`storage/database.sqlite`）与附件、日志、缓存一起放在命�
 - **命令**：`php artisan diary:health`（数据库完整性、FTS 索引、孤立附件、备份新鲜度）与 `php artisan diary:remind`。健康自检每天 09:00 由调度器触发。
 - **外观**：左侧固定侧栏按「记录 / 数据 / 系统」分组导航，「写今天」为顶部渐变主按钮，窄屏自动折叠为顶部横向导航；侧栏底部切换 自动 / 浅色 / 深色主题（跟随系统偏好，选择存在本机）；编辑器「专注」按钮隐藏侧栏与附件区，Esc 退出。整体为现代清爽风格：冷灰蓝背景、纯白卡片、靛蓝紫渐变强调色。
 - **系统版本**：设置页「系统信息」卡片与全站页脚显示当前版本。版本以仓库根目录的 `VERSION` 文件为准；如需临时覆盖（例如生产热修），可在 `.env` 设置 `APP_VERSION`，优先级更高。
-- **后续计划**：见 [ROADMAP.md](ROADMAP.md)。v0.12「连接版」因涉及「只有自己能看」的前提，需先确认安全模型，当前暂缓。
+- **后续计划**：见 [ROADMAP.md](ROADMAP.md)。「连接版」因涉及「只有自己能看」的前提，需先确认安全模型，当前暂缓。
 
 > 邮件通知需要在 `.env` 配置 SMTP；只填 Webhook 时无需改动 `.env`。收件地址与 Webhook 在「设置」页加密保存，可用「发送测试通知」验证。
 
@@ -169,7 +170,8 @@ php artisan test
 ### Features
 
 - **Write**: one entry per day, Markdown editor with split live preview, debounced autosave (1.2s) with status cues, `Ctrl/⌘ + S` to save; restorable local drafts and six customizable templates
-- **Organize**: comma-separated tags, mood and weather with SVG icons and filters, highlighted search matches, date-range filtering, Chinese full-text search (SQLite FTS5 trigram with substring fallback)
+- **Organize**: comma-separated tags, mood and weather with SVG icons and filters, highlighted search matches, date-range filtering, Chinese full-text search (SQLite FTS5 trigram with substring fallback); `tag:` / `mood:` / `from:` query prefixes
+- **Smart organizer (v0.13)**: the editor's "建议标签" button suggests tags from your text (you pick which to add; history is never auto-edited); the reader shows similar entries from the local index; the list shows gentle writing/mood nudges. All analysis stays on this machine; disable with `DIARY_SMART_ENABLED=false`
 - **Reflect**: monthly calendar, "on this day last year" on the list and reading pages, annual report (entry/word/streak stats, heatmap, monthly counts, mood & weather distribution, top tags), and a timeline to browse by month with a "jump to a random day" button
 - **Attachments**: private image and document uploads (PDF, Word, Excel, PPT, TXT, CSV, ZIP) served through authenticated routes, with in-browser preview for every format, removable with their entry; insert a link into the entry with one click
 - **Export & import**: Markdown ZIP (yearly folders, relative image links, `manifest.json`) and structured JSON; date-based idempotent import with conflict strategies and image restoration
@@ -259,7 +261,7 @@ Open the site in a supporting browser to register the service worker, then use "
 - **Commands**: `php artisan diary:health` (database integrity, FTS index, orphan attachments, backup freshness) and `php artisan diary:remind`; the health check is scheduled daily at 09:00.
 - **Appearance**: a fixed left sidebar groups icon-labelled navigation into Journal / Data / System, with a prominent gradient "写今天" button on top; it collapses into a horizontal top bar on narrow screens. Cycle auto / light / dark from the sidebar footer (follows the OS in auto mode, saved per device); the editor's "专注" button hides the sidebar and attachments, Esc exits. Modern clean look: cool grey canvas, white cards, indigo-violet gradients.
 - **System version**: the settings page ("系统信息" card) and the footer on every page show the current version. The source of truth is the repository-root `VERSION` file; set `APP_VERSION` in `.env` to override it temporarily (e.g. a production hotfix).
-- **Roadmap**: see [ROADMAP.md](ROADMAP.md). v0.12 "Connected" changes the "only you can read" premise, so it is paused until the security model is confirmed.
+- **Roadmap**: see [ROADMAP.md](ROADMAP.md). The "Connected" release changes the "only you can read" premise, so it is paused until the security model is confirmed.
 
 > Email notifications need SMTP configured in `.env`; a Webhook alone needs no `.env` change. Recipient and Webhook are encrypted in the UI and can be verified with "发送测试通知".
 

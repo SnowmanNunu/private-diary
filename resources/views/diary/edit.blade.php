@@ -109,6 +109,13 @@
                    placeholder="用逗号分隔，例如：生活, 旅行"
                    value="{{ old('tags', $entry?->tags->pluck('name')->implode(', ') ?? '') }}">
         </div>
+        @if (config('diary.smart.enabled', true))
+            <div class="tag-suggest" id="tag-suggest" hidden>
+                <span class="muted">从正文猜到的标签：</span>
+                <span class="tag-suggest-list" id="tag-suggest-list"></span>
+            </div>
+            <button type="button" class="link-button tag-suggest-btn" id="tag-suggest-btn">建议标签</button>
+        @endif
 
         <div class="field-row field-row-options">
             <span class="field-label">心情</span>
@@ -481,6 +488,55 @@
         templateSelect.addEventListener('change', () => {
             const tpl = templates[templateSelect.value];
             if (templateHint) templateHint.textContent = tpl ? (tpl.hint || '') : '套用模板会替换正文，已有内容会先询问。';
+        });
+    }
+
+    // v0.13 标签建议：只读分析当前文字，点选后才写入输入框
+    const suggestBtn = document.getElementById('tag-suggest-btn');
+    const suggestBox = document.getElementById('tag-suggest');
+    const suggestList = document.getElementById('tag-suggest-list');
+    const suggestUrl = '{{ route('diary.suggest-tags') }}';
+
+    function addTag(name) {
+        const current = tags.value.split(/[,，\n]+/).map((part) => part.trim()).filter(Boolean);
+        if (current.some((part) => part === name)) return;
+        current.push(name);
+        tags.value = current.join(', ');
+        tags.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    if (suggestBtn) {
+        suggestBtn.addEventListener('click', async () => {
+            suggestBtn.disabled = true;
+            suggestBtn.textContent = '分析中…';
+            try {
+                const response = await fetch(suggestUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token, 'Accept': 'application/json' },
+                    body: JSON.stringify({ title: title.value, body: body.value }),
+                });
+                if (!response.ok) throw new Error('request failed');
+                const data = await response.json();
+                const items = Array.isArray(data.suggestions) ? data.suggestions : [];
+                if (suggestList) {
+                    suggestList.innerHTML = '';
+                    items.forEach((name) => {
+                        const chip = document.createElement('button');
+                        chip.type = 'button';
+                        chip.className = 'tag-suggest-chip';
+                        chip.textContent = name;
+                        chip.addEventListener('click', () => addTag(name));
+                        suggestList.appendChild(chip);
+                    });
+                }
+                if (suggestBox) suggestBox.hidden = items.length === 0;
+                if (!items.length) alert('暂时没有从正文里找到合适的标签，多写几句再试试。');
+            } catch (error) {
+                alert('标签建议暂时不可用，请稍后再试。');
+            } finally {
+                suggestBtn.disabled = false;
+                suggestBtn.textContent = '建议标签';
+            }
         });
     }
 

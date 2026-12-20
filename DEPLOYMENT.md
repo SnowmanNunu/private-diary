@@ -20,7 +20,7 @@ This runbook covers the full maintainer workflow: local development, tagging a r
 | 应用镜像 | `notessnowmannunutop-app:latest` | 目标 `app`，由源码构建 |
 | Web 镜像 | `notessnowmannunutop-web:rollback` | 自建 nginx 1.26.3，**名字不能改** |
 | Web 镜像构建文件 | `deploy/Dockerfile.web-fast` | 本仓库内；构建 context 必须是仓库根目录 |
-| 版本唯一来源 | 根目录 `VERSION` | 当前 `v0.11.2`；`.env` 的 `APP_VERSION` 可临时覆盖 |
+| 版本唯一来源 | 根目录 `VERSION` | 当前 `v0.13.0`；`.env` 的 `APP_VERSION` 可临时覆盖 |
 | 升级前备份根目录 | `/root/pre-upgrade-<版本>-<时间戳>/` | 例：`/root/pre-upgrade-v0112-20261129-163518/` |
 | 最近备份指针 | `/root/.last-preupgrade-dir` | 记录最近一次备份目录绝对路径 |
 | 一键升级脚本 | `deploy/upgrade.sh` | 仅适用于标准环境，**当前生产不要直接用** |
@@ -358,6 +358,8 @@ PORT=8100 docker compose up -d --no-build
 
 | 版本 | 主题 | 提交 |
 | --- | --- | --- |
+| v0.13.0 | 智能整理：搜索语法、标签建议、相似日记、回顾提醒 | 待发布 |
+| v0.12.0 | 现代清爽 UI、左侧固定侧栏 | `1122c30` |
 | v0.11.2 | UI 重构、系统版本显示、`ROADMAP.md` | `2e01073` |
 | v0.11.1 | 生产热修：FPM 前台模式 | `531f38a` |
 | v0.11.0 | 写作版：模板、草稿恢复横幅、保存状态 | `8a06a91` |
@@ -367,7 +369,7 @@ PORT=8100 docker compose up -d --no-build
 | v0.8.0 | 文档附件在线预览 | `e170637` |
 | v0.7 | 文档附件上传 | `1a17864` |
 
-完整记录见 `CHANGELOG.md`；后续计划见 `ROADMAP.md`（v0.12 连接版暂缓，待确认安全模型）。
+完整记录见 `CHANGELOG.md`；后续计划见 `ROADMAP.md`（连接版顺延至 v0.16，暂缓，待确认安全模型）。
 
 ---
 

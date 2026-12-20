@@ -12,6 +12,10 @@ use App\Services\EntrySearch;
 use App\Services\Highlight;
 use App\Services\LastYearReview;
 use App\Services\Markdown;
+use App\Services\RelatedEntries;
+use App\Services\ReviewNudge;
+use App\Services\SearchQueryParser;
+use App\Services\TagSuggester;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -26,6 +30,10 @@ class DiaryController extends Controller
         private LastYearReview $review,
         private Highlight $highlight,
         private DiaryIcons $icons,
+        private SearchQueryParser $queryParser,
+        private TagSuggester $tagSuggester,
+        private RelatedEntries $related,
+        private ReviewNudge $nudge,
     ) {
     }
 
@@ -42,11 +50,16 @@ class DiaryController extends Controller
             'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
         ]);
 
-        $keyword = trim($request->string('q')->toString());
-        $tag = trim($request->string('tag')->toString());
-        $mood = $filters['mood'] ?? '';
+        // 搜索框支持 tag:/mood:/from: 前缀；筛选栏里显式选择的值优先。
+        $parsed = config('diary.smart.enabled', true)
+            ? $this->queryParser->parse($request->string('q')->toString())
+            : ['keyword' => trim($request->string('q')->toString()), 'tag' => null, 'mood' => null, 'from' => null];
+
+        $keyword = trim($parsed['keyword']);
+        $tag = trim($request->string('tag')->toString()) ?: (string) ($parsed['tag'] ?? '');
+        $mood = ($filters['mood'] ?? '') ?: (string) ($parsed['mood'] ?? '');
         $weather = $filters['weather'] ?? '';
-        $from = $filters['from'] ?? '';
+        $from = ($filters['from'] ?? '') ?: (string) ($parsed['from'] ?? '');
         $to = $filters['to'] ?? '';
 
         if ($keyword !== '') {
@@ -86,6 +99,7 @@ class DiaryController extends Controller
             'highlight' => $this->highlight,
             'icons' => $this->icons,
             'lastYearEntry' => $this->review->today(),
+            'nudge' => $this->nudge->for(),
             'health' => app(BackupHealth::class)->status(),
             'streak' => app(DiaryStats::class)->streak(),
             'tags' => Tag::where('user_id', Auth::id())
@@ -130,6 +144,7 @@ class DiaryController extends Controller
             'html' => $this->markdown->render($entry->body),
             'icons' => $this->icons,
             'lastYearEntry' => $this->review->for($date),
+            'related' => config('diary.smart.enabled', true) ? $this->related->for($entry) : collect(),
         ]);
     }
 
@@ -301,6 +316,27 @@ class DiaryController extends Controller
 
         return response()->json([
             'html' => $this->markdown->render($data['body'] ?? null),
+        ]);
+    }
+
+    /**
+     * 标签建议：只读分析当前编辑器里的文字，不写库、不改历史内容。
+     * 由用户点击候选标签后才写入 tags 输入框。
+     */
+    public function suggestTags(Request $request)
+    {
+        abort_unless(config('diary.smart.enabled', true), 404);
+
+        $data = $request->validate([
+            'title' => ['nullable', 'string', 'max:200'],
+            'body' => ['nullable', 'string', 'max:100000'],
+        ]);
+
+        return response()->json([
+            'suggestions' => $this->tagSuggester->suggest(
+                $data['title'] ?? null,
+                $data['body'] ?? null,
+            ),
         ]);
     }
 

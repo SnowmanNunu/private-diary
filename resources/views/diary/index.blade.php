@@ -20,6 +20,14 @@
     </a>
 </div>
 
+@if ($nudge)
+    <aside class="nudge-card nudge-{{ $nudge['kind'] }}" data-nudge-key="{{ $nudge['kind'] }}">
+        <span class="nudge-icon" aria-hidden="true">✦</span>
+        <span class="nudge-text">{{ $nudge['message'] }}</span>
+        <button type="button" class="nudge-dismiss" aria-label="关闭提醒" title="今天不再显示">×</button>
+    </aside>
+@endif
+
 @if ($lastYearEntry)
     <section class="review-card">
         <p class="muted">去年今日 · {{ $lastYearEntry->entry_date->format('Y 年 m 月 d 日') }}</p>
@@ -31,7 +39,7 @@
 @endif
 
 <form method="GET" action="{{ route('diary.index') }}" class="search-form">
-    <input type="search" name="q" value="{{ $keyword }}" placeholder="搜索标题或正文（至少 3 字，短词也支持）" aria-label="搜索关键词">
+    <input type="search" name="q" value="{{ $keyword }}" placeholder="搜索正文，也支持 tag:标签 / mood:开心 / from:2026-01-01" aria-label="搜索关键词">
     <select name="mood" aria-label="按心情筛选">
         <option value="">全部心情</option>
         @foreach ($moods as $key => $label)
@@ -122,3 +130,23 @@
     <div class="pagination">{{ $entries->links() }}</div>
 @endif
 @endsection
+
+@if ($nudge)
+@push('scripts')
+<script>
+(function () {
+    var card = document.querySelector('.nudge-card');
+    if (!card) return;
+    var key = 'private-diary:nudge-dismissed:' + new Date().toISOString().slice(0, 10);
+    try {
+        if (localStorage.getItem(key)) { card.hidden = true; return; }
+    } catch (e) { /* localStorage 不可用时忽略 */ }
+    var btn = card.querySelector('.nudge-dismiss');
+    if (btn) btn.addEventListener('click', function () {
+        card.hidden = true;
+        try { localStorage.setItem(key, '1'); } catch (e) { /* 忽略 */ }
+    });
+})();
+</script>
+@endpush
+@endif

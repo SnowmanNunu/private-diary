@@ -1689,3 +1689,59 @@ html[data-theme="dark"] .topbar { background: rgba(15, 23, 42, .86); }
     .sidebar-head .write-button { font-size: 13px; }
     .shell-footer { margin-top: 32px; }
 }
+
+/* ===== v0.13 智能整理 ===== */
+.nudge-card {
+    display: flex; align-items: center; gap: 10px;
+    margin: 0 0 18px; padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent, #6366f1);
+    border-radius: var(--radius);
+    background: var(--surface-soft, #f2f5fb);
+    color: var(--ink-soft);
+    font-size: 14px;
+}
+.nudge-icon { color: var(--accent, #6366f1); font-size: 16px; }
+.nudge-text { flex: 1; line-height: 1.6; }
+.nudge-dismiss {
+    border: 0; background: transparent; color: var(--muted);
+    font-size: 20px; line-height: 1; cursor: pointer; padding: 2px 6px;
+}
+.nudge-dismiss:hover { color: var(--ink); }
+
+.tag-suggest {
+    display: flex; align-items: center; flex-wrap: wrap;
+    gap: 6px; margin: 2px 0 6px; font-size: 13px;
+}
+.tag-suggest-list { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.tag-suggest-chip {
+    border: 1px dashed var(--accent, #6366f1);
+    background: transparent; color: var(--accent, #6366f1);
+    border-radius: 999px; padding: 3px 10px; font-size: 12px; cursor: pointer;
+}
+.tag-suggest-chip:hover { background: var(--accent, #6366f1); color: #fff; }
+.tag-suggest-btn { margin: 0 0 10px; font-size: 13px; }
+.tag-suggest-btn:disabled { opacity: .6; cursor: default; }
+
+.related-card {
+    margin: 0 0 22px; padding: 16px 18px;
+    border: 1px solid var(--line); border-radius: var(--radius);
+    background: var(--surface);
+}
+.related-heading { font-size: 15px; margin: 0 0 10px; font-weight: 600; }
+.related-heading .muted { font-size: 12px; font-weight: 400; }
+.related-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.related-list a {
+    display: flex; align-items: baseline; gap: 12px;
+    padding: 6px 8px; border-radius: var(--radius-sm);
+    color: var(--ink); text-decoration: none;
+}
+.related-list a:hover { background: var(--surface-soft, #f2f5fb); }
+.related-date { font-size: 12px; color: var(--muted); flex: 0 0 auto; }
+.related-title { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 640px) {
+    .nudge-card { padding: 10px 12px; font-size: 13px; }
+    .related-date { flex-basis: 100%; }
+    .related-list a { flex-wrap: wrap; gap: 2px; }
+}

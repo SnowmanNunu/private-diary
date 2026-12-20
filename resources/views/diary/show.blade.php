@@ -43,6 +43,22 @@
         </aside>
     @endif
 
+    @if ($related->isNotEmpty())
+        <aside class="related-card">
+            <h2 class="related-heading">相似日记 <span class="muted">· 根据本地全文索引</span></h2>
+            <ul class="related-list">
+                @foreach ($related as $item)
+                    <li>
+                        <a href="{{ route('diary.show', $item->entry_date->format('Y-m-d')) }}">
+                            <span class="related-date">{{ $item->entry_date->format('Y-m-d') }}</span>
+                            <span class="related-title">{{ $item->title ?: '无标题' }}</span>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </aside>
+    @endif
+
     <div class="prose">{!! $html !!}</div>
 
     @if ($entry->attachments->isNotEmpty())
