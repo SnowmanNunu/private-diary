@@ -358,7 +358,7 @@ PORT=8100 docker compose up -d --no-build
 
 | 版本 | 主题 | 提交 |
 | --- | --- | --- |
-| v0.13.0 | 智能整理：搜索语法、标签建议、相似日记、回顾提醒 | 待发布 |
+| v0.13.0 | 智能整理：搜索语法、标签建议、相似日记、回顾提醒 | `bbddf1b` |
 | v0.12.0 | 现代清爽 UI、左侧固定侧栏 | `1122c30` |
 | v0.11.2 | UI 重构、系统版本显示、`ROADMAP.md` | `2e01073` |
 | v0.11.1 | 生产热修：FPM 前台模式 | `531f38a` |
@@ -386,3 +386,19 @@ PORT=8100 docker compose up -d --no-build
 7. 全面验证通过：外网 HTTPS 200、CSS v10 / SW v7、五个登录态页面均 200 且含 v0.11.2、`diary:health` 全 ok、数据 3 篇日记 + 1 附件完好、三容器零重启。
 
 **遗留事项**：web 镜像构建文件原来只存在于服务器 `/root/Dockerfile.web-fast`，现已复制进本仓库 `deploy/Dockerfile.web-fast`，以后重建直接使用仓库版本。
+
+---
+
+## 8. 本次升级实录 / v0.13.0 upgrade record
+
+**时间**：2026-12-20　**路径**：v0.12.0 → v0.13.0
+
+1. 首次提交 `8ce5765` + tag `v0.13.0`，GitHub Actions #30 / #31 的测试与 Docker 构建均成功，但 `composer audit` 因新披露的 41 项公告（Laravel、Guzzle、Symfony、Carbon 等）失败。
+2. 在同版本内更新依赖（Laravel 13.44.1 → 13.48.0、Guzzle 8.6.0 → 8.8.1、Symfony 8.1 → 8.2.x、Carbon 3.15 → 3.16），审计降为 0，134 项测试仍全绿；追加提交 `bbddf1b`，并将刚发布的 `v0.13.0` 标签移到该提交后重新推送两端。#32 / #33 均 success。
+3. 升级前独立备份：`/root/pre-upgrade-v0130-20261220-155107/`（storage 卷 135 MB，内含 634 KB 数据库；源码 20 MB；`.env`、compose、Dockerfile 均已留底），路径写入 `/root/.last-preupgrade-dir`。旧 `vendor-cache` 也移入该备份目录。
+4. tar 上传源码（排除 `.env`、`vendor`、数据库、手工 compose），确认 `VERSION=v0.13.0`、SW v9、CSS v12 及五个新增 `app/Services/*.php` 到位；属主修正为 `www:www`。
+5. **依赖更新必须同步 `deploy/vendor-cache/`**：本地 `vendor/` 打包上传后替换服务器缓存，校验 lock 与缓存中的 Laravel 同为 v13.48.0，再用 `VENDOR_STAGE=vendor-local` 重建 app 镜像。若只更新 `composer.lock` 而忘记缓存，镜像内仍是旧依赖。
+6. 用 `deploy/Dockerfile.web-fast` 重建 `notessnowmannunutop-web:rollback`，`PORT=8100 docker compose up -d --force-recreate --no-build web`，再 `PORT=8100 docker compose up -d --no-build` 切换全部容器。
+7. 验证通过：外网 `/login` 200、CSS v12 / SW v9、7 个登录态页面均 200 且分别含搜索语法提示、建议标签按钮、相似日记卡片与版本号；`diary:health` 全 ok（仅有“超过 36 小时未备份”的常规提醒）；数据仍为 4 篇日记 + 1 附件 + 1 用户；三容器重启次数均为 0。
+
+**经验**：发布前除测试外先跑一次 `composer audit`；审计失败时优先在现有大版本内更新依赖，而不是关闭 CI 审计。标签刚推送就需修正时，移动 tag 比改写 `main` 历史更安全（#30 / #31 的失败记录会保留，但新 run 以成功为准）。
